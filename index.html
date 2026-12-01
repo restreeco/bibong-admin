@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="비봉 관리자">
+<meta name="apple-mobile-web-app-title" content="면회예약 관리자용">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" href="./icon-192.png">
@@ -562,8 +562,8 @@
         r.update();
       }).catch(function () {});
     }
+    var isInApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line|DaumApps|BAND|Karrot/i.test(ua);
     var isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-    var isInApp = /KAKAOTALK|NAVER|Line|Instagram|FBAN|FBAV|DaumApps|BAND|Karrot/i.test(ua);
     if (!isStandalone && !isInApp) {
       $("#installBanner").hidden = false;
     }

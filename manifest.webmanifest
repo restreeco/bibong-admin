@@ -1,13 +1,13 @@
 {
   "id": "/bibong-admin/",
-  "name": "비봉골든케어 면회예약 관리자",
-  "short_name": "비봉 관리자",
-  "description": "비봉골든케어재활요양원 모바일 전용 주간 면회·외출·외박 예약 관리자 앱",
+  "name": "면회 예약 어플 관리자용",
+  "short_name": "면회예약 관리자용",
+  "description": "모바일 전용 주간 면회·외출·외박 예약 관리자용 앱",
   "start_url": "/bibong-admin/",
   "scope": "/bibong-admin/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f4f7ee",
+  "background_color": "#ffe066",
   "theme_color": "#546840",
   "lang": "ko",
   "icons": [
