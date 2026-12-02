@@ -3,637 +3,834 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>비봉골든케어 면회·외출·외박 관리 시스템 (PC 대시보드)</title>
+  <title>비봉골든케어 통합 면회·외출 관리 시스템 (PC 데스크톱)</title>
   <link rel="icon" type="image/png" href="https://restreeco.github.io/bibong-admin/icon-192.png">
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>
     :root {
-      --bg: #f4f6f8;
-      --card-bg: #ffffff;
-      --primary: #1e3a5f;
-      --primary-hover: #142841;
-      --accent: #2563eb;
-      --text: #1f2937;
-      --text-muted: #6b7280;
-      --border: #e5e7eb;
-      --border-dark: #d1d5db;
-      --green: #059669;
-      --green-bg: #ecfdf5;
-      --yellow: #d97706;
-      --yellow-bg: #fffbeb;
-      --red: #dc2626;
-      --red-bg: #fef2f2;
-      --blue: #2563eb;
-      --blue-bg: #eff6ff;
-      --purple: #7c3aed;
-      --purple-bg: #f5f3ff;
-      --radius: 8px;
-      --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
-      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.08), 0 2px 4px -1px rgba(0,0,0,0.04);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, "Malgun Gothic", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      min-width: 1200px;
+      --sidebar-w: 240px;
+      --topbar-h: 56px;
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-dark: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-light: #94a3b8;
+      
+      --brand: #1e3a5f;
+      --brand-accent: #2563eb;
+      --brand-hover: #1d4ed8;
+
+      --c-visit: #2563eb;
+      --c-visit-bg: #eff6ff;
+      --c-visit-border: #bfdbfe;
+      --c-outing: #059669;
+      --c-outing-bg: #ecfdf5;
+      --c-outing-border: #a7f3d0;
+      --c-overnight: #7c3aed;
+      --c-overnight-bg: #f5f3ff;
+      --c-overnight-border: #ddd6fe;
+
+      --status-confirmed: #10b981;
+      --status-pending: #f59e0b;
+      --status-canceled: #ef4444;
+
+      --radius: 6px;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
     }
 
-    /* 상단 네비게이션 헤더 */
-    .header {
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-size: 13px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 전체 레이아웃 (사이드바 + 메인 작업공간) */
+    .app-layout {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* 사이드바 */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      height: 100%;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid #1e293b;
+      z-index: 20;
+    }
+    .sidebar-header {
+      height: var(--topbar-h);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .sidebar-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      object-fit: cover;
+    }
+    .sidebar-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+    .sidebar-badge {
+      font-size: 10px;
+      font-weight: 700;
+      background: #334155;
+      color: #94a3b8;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: auto;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 16px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow-y: auto;
+    }
+    .nav-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      padding: 8px 10px 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius);
+      color: #94a3b8;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 1px solid transparent;
+    }
+    .nav-item:hover {
+      background: #1e293b;
+      color: #ffffff;
+    }
+    .nav-item.active {
+      background: #1e293b;
+      color: #38bdf8;
+      border-color: #334155;
+    }
+    .nav-item .icon { font-size: 15px; }
+    .nav-item .count {
+      margin-left: auto;
+      font-size: 11px;
+      background: #334155;
+      padding: 2px 6px;
+      border-radius: 10px;
+      color: #e2e8f0;
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid #1e293b;
+      background: #090d16;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sync-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .sync-indicator-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+    .sync-indicator-dot.busy { background: #f59e0b; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #cbd5e1;
+    }
+    .user-info { display: flex; flex-direction: column; }
+    .user-name { font-size: 13px; font-weight: 700; color: #ffffff; }
+    .user-role { font-size: 11px; color: #64748b; }
+    .btn-logout {
+      background: transparent;
+      border: 1px solid #334155;
+      color: #94a3b8;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .btn-logout:hover { background: #1e293b; color: #ffffff; }
+
+    /* 메인 컨텐츠 영역 */
+    .main-wrap {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    /* 탑바 */
+    .topbar {
+      height: var(--topbar-h);
+      min-height: var(--topbar-h);
+      padding: 0 24px;
       background: #ffffff;
       border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-    }
-    .header-inner {
-      max-width: 1700px;
-      margin: 0 auto;
-      padding: 0 24px;
-      height: 64px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
+      z-index: 10;
     }
-    .brand {
+    .topbar-left {
       display: flex;
       align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      color: var(--primary);
+      gap: 16px;
     }
-    .brand img {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      object-fit: cover;
-    }
-    .brand-title {
+    .page-title {
       font-size: 17px;
       font-weight: 800;
+      color: var(--text-main);
       letter-spacing: -0.3px;
     }
-    .brand-badge {
-      font-size: 11px;
-      font-weight: 700;
-      background: #e0e7ff;
-      color: #3730a3;
-      padding: 2px 8px;
-      border-radius: 12px;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .sync-status {
-      font-size: 13px;
-      color: var(--text-muted);
+    .date-nav {
       display: flex;
       align-items: center;
       gap: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 3px 6px;
+      border-radius: var(--radius);
     }
-    .sync-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--green);
+    .date-nav-btn {
+      background: transparent;
+      border: none;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-radius: 4px;
     }
-    .sync-dot.busy { background: var(--yellow); animation: pulse 1s infinite; }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .date-nav-btn:hover { background: #e2e8f0; color: var(--text-main); }
+    .date-range-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      padding: 0 6px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-box input {
+      width: 240px;
+      height: 34px;
+      padding: 0 12px 0 32px;
+      font-size: 13px;
+      border: 1px solid var(--border-dark);
+      border-radius: var(--radius);
+      outline: none;
+      background: var(--bg-subtle);
+    }
+    .search-box input:focus {
+      background: #ffffff;
+      border-color: var(--brand-accent);
+      box-shadow: 0 0 0 2px rgba(37,99,235,0.1);
+    }
+    .search-box .search-icon {
+      position: absolute;
+      left: 10px;
+      color: var(--text-light);
+      pointer-events: none;
+      font-size: 14px;
+    }
 
     .btn {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
       gap: 6px;
-      padding: 8px 14px;
+      height: 34px;
+      padding: 0 14px;
       font-size: 13px;
       font-weight: 600;
       border-radius: var(--radius);
       border: 1px solid var(--border-dark);
       background: #ffffff;
-      color: var(--text);
+      color: var(--text-main);
       cursor: pointer;
       transition: all 0.15s ease;
       white-space: nowrap;
     }
-    .btn:hover { background: #f9fafb; border-color: #9ca3af; }
-    .btn-primary { background: var(--primary); color: #ffffff; border-color: var(--primary); }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-danger { background: var(--red); color: #ffffff; border-color: var(--red); }
-    .btn-danger:hover { background: #b91c1c; }
-    .btn-sm { padding: 4px 10px; font-size: 12px; }
+    .btn:hover { background: var(--bg-subtle); border-color: #94a3b8; }
+    .btn-primary { background: var(--brand); color: #ffffff; border-color: var(--brand); }
+    .btn-primary:hover { background: #0f172a; }
+    .btn-accent { background: var(--brand-accent); color: #ffffff; border-color: var(--brand-accent); }
+    .btn-accent:hover { background: var(--brand-hover); }
 
-    /* 메인 컨테이너 */
-    .container {
-      max-width: 1700px;
-      margin: 0 auto;
-      padding: 24px;
+    /* 대시보드 요약 지표 바 (Kpi Bar) */
+    .kpi-bar {
+      padding: 12px 24px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
       display: flex;
-      flex-direction: column;
+      align-items: center;
       gap: 20px;
     }
-
-    /* 통계 카드 바 */
-    .stats-bar {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 16px;
+    .kpi-item {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
     }
-    .stat-card {
-      background: #ffffff;
-      padding: 16px 20px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+    .kpi-val { font-size: 16px; font-weight: 800; color: var(--text-main); }
+    .kpi-divider { width: 1px; height: 16px; background: var(--border); }
+
+    /* 워크스페이스 컨텐츠 영역 */
+    .workspace {
+      flex: 1;
+      height: calc(100vh - var(--topbar-h) - 45px);
+      overflow: hidden;
+      display: flex;
+      position: relative;
+    }
+
+    /* 1. 주간 타임테이블 매트릭스 뷰 */
+    .timetable-view {
+      flex: 1;
+      height: 100%;
+      overflow: auto;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-    }
-    .stat-label { font-size: 13px; font-weight: 600; color: var(--text-muted); }
-    .stat-value { font-size: 26px; font-weight: 800; color: var(--primary); }
-    .stat-desc { font-size: 12px; color: var(--text-muted); }
-
-    /* 툴바 & 뷰 전환 */
-    .toolbar {
       background: #ffffff;
-      padding: 16px 20px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
     }
-    .toolbar-left, .toolbar-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .nav-group {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      background: #f3f4f6;
-      padding: 3px;
-      border-radius: var(--radius);
-    }
-    .nav-btn {
-      border: none;
-      background: transparent;
-      padding: 6px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-muted);
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    .nav-btn:hover { color: var(--text); }
-    .nav-btn.active { background: #ffffff; color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
-
-    .date-indicator {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--primary);
-      margin: 0 4px;
-    }
-
-    .search-input {
-      width: 220px;
-      padding: 7px 12px;
-      font-size: 13px;
-      border: 1px solid var(--border-dark);
-      border-radius: var(--radius);
-      outline: none;
-    }
-    .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(37,99,235,0.1); }
-
-    /* 주간 7일 와이드 캘린더 그리드 */
-    .week-grid {
+    .tt-grid {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 14px;
-      align-items: start;
-    }
-    .day-column {
-      background: #ffffff;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      min-height: 600px;
-      display: flex;
-      flex-direction: column;
-    }
-    .day-header {
-      padding: 14px 16px;
+      grid-template-columns: 80px repeat(7, minmax(180px, 1fr));
+      min-width: 1340px;
       border-bottom: 1px solid var(--border);
-      background: #fafbfc;
-      border-top-left-radius: var(--radius);
-      border-top-right-radius: var(--radius);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
     }
-    .day-header.today {
+    .tt-header-cell {
+      padding: 12px 8px;
+      background: #f8fafc;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+    .tt-header-cell.today {
       background: #eff6ff;
-      border-bottom-color: #bfdbfe;
     }
-    .day-header.today .day-title { color: #1d4ed8; font-weight: 800; }
-    .day-title { font-size: 15px; font-weight: 700; }
-    .day-count {
+    .tt-header-cell.today .tt-day-name { color: var(--brand-accent); font-weight: 800; }
+    .tt-day-name { font-size: 14px; font-weight: 700; color: var(--text-main); }
+    .tt-day-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .tt-time-cell {
+      padding: 8px;
+      text-align: center;
       font-size: 12px;
       font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 10px;
-      background: #e5e7eb;
       color: var(--text-muted);
-    }
-    .day-count.has-items { background: #dbeafe; color: #1e40af; }
-
-    .day-body {
-      padding: 12px;
+      background: #f8fafc;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
       display: flex;
-      flex-direction: column;
-      gap: 10px;
-      flex: 1;
+      align-items: center;
+      justify-content: center;
     }
-    .empty-day {
-      padding: 30px 10px;
-      text-align: center;
-      font-size: 13px;
-      color: #9ca3af;
-    }
-
-    /* 예약 카드 */
-    .booking-card {
+    .tt-slot-cell {
+      padding: 6px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
       background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px;
-      box-shadow: var(--shadow);
+      min-height: 72px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
+      transition: background 0.1s;
+    }
+    .tt-slot-cell:hover { background: #fafbfc; }
+
+    /* 타임테이블 내 예약 카드 (컴팩트 ERP 타일) */
+    .tt-card {
+      background: #ffffff;
+      border-radius: 5px;
+      padding: 7px 9px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
       transition: all 0.15s ease;
       position: relative;
     }
-    .booking-card:hover {
-      border-color: #9ca3af;
-      box-shadow: var(--shadow-md);
+    .tt-card:hover {
+      box-shadow: var(--shadow);
       transform: translateY(-1px);
     }
-    .booking-card.status-canceled {
-      opacity: 0.6;
-      background: #f9fafb;
-      border-style: dashed;
-    }
-    .booking-card.type-visit { border-left: 4px solid #2563eb; }
-    .booking-card.type-outing { border-left: 4px solid #059669; }
-    .booking-card.type-overnight { border-left: 4px solid #7c3aed; }
-    .booking-card.type-hospital { border-left: 4px solid #ea580c; }
+    .tt-card.type-visit { border-left: 3px solid var(--c-visit); border: 1px solid var(--c-visit-border); border-left-width: 4px; background: var(--c-visit-bg); }
+    .tt-card.type-outing { border-left: 3px solid var(--c-outing); border: 1px solid var(--c-outing-border); border-left-width: 4px; background: var(--c-outing-bg); }
+    .tt-card.type-overnight { border-left: 3px solid var(--c-overnight); border: 1px solid var(--c-overnight-border); border-left-width: 4px; background: var(--c-overnight-bg); }
 
-    .card-top {
+    .tt-card-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-    }
-    .time-badge {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--primary);
-      display: flex;
-      align-items: center;
       gap: 4px;
     }
-    .type-pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 4px;
-    }
-    .type-pill.visit { background: #dbeafe; color: #1e40af; }
-    .type-pill.outing { background: #d1fae5; color: #065f46; }
-    .type-pill.overnight { background: #ede9fe; color: #5b21b6; }
-    .type-pill.hospital { background: #ffedd5; color: #9a3412; }
-
-    .elder-info {
-      font-size: 16px;
+    .tt-card-elder {
+      font-size: 13.5px;
       font-weight: 800;
-      color: #111827;
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
+      color: #0f172a;
     }
-    .elder-info small {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
-    .visitor-info {
-      font-size: 12.5px;
-      color: #4b5563;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .visitor-info a {
-      color: var(--accent);
-      text-decoration: none;
-    }
-    .visitor-info a:hover { text-decoration: underline; }
-
-    .card-note {
-      font-size: 12px;
-      color: #4b5563;
-      background: #f9fafb;
-      padding: 6px 8px;
-      border-radius: 4px;
-      border: 1px solid #f3f4f6;
-      word-break: break-word;
-    }
-    .card-id-row {
-      font-size: 11px;
-      color: #9ca3af;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .card-actions {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      margin-top: 4px;
-      padding-top: 8px;
-      border-top: 1px solid #f3f4f6;
-    }
-    .act-btn {
-      flex: 1;
-      padding: 5px 6px;
-      font-size: 11.5px;
+    .tt-card-pill {
+      font-size: 10.5px;
       font-weight: 700;
-      border-radius: 4px;
-      border: 1px solid var(--border-dark);
-      background: #ffffff;
-      color: var(--text);
-      cursor: pointer;
-      text-align: center;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: rgba(0,0,0,0.06);
     }
-    .act-btn:hover { background: #f3f4f6; }
-    .act-btn.btn-ok { color: var(--green); border-color: #a7f3d0; background: #ecfdf5; }
-    .act-btn.btn-ok:hover { background: #d1fae5; }
-    .act-btn.btn-del { color: var(--red); border-color: #fecaca; background: #fef2f2; }
-    .act-btn.btn-del:hover { background: #fee2e2; }
-    .act-btn.btn-cf { color: #4338ca; border-color: #c7d2fe; background: #e0e7ff; }
+    .tt-card-applicant {
+      font-size: 12px;
+      color: #334155;
+    }
+    .tt-card-note {
+      font-size: 11px;
+      color: #64748b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
-    /* 전체 테이블 뷰 */
+    /* 2. 전체 데이터 테이블 그리드 뷰 */
     .table-view {
+      flex: 1;
+      height: 100%;
+      overflow: auto;
       background: #ffffff;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      overflow-x: auto;
+      display: none;
     }
-    .data-table {
+    .erp-table {
       width: 100%;
       border-collapse: collapse;
       text-align: left;
-      font-size: 13px;
+      font-size: 12.5px;
+      min-width: 1200px;
     }
-    .data-table th {
-      background: #f9fafb;
-      padding: 12px 16px;
+    .erp-table th {
+      background: #f8fafc;
+      color: #475569;
       font-weight: 700;
-      color: #374151;
+      padding: 10px 14px;
       border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
       white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 5;
     }
-    .data-table td {
-      padding: 12px 16px;
-      border-bottom: 1px solid #f3f4f6;
-      color: #1f2937;
+    .erp-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      color: var(--text-main);
+      vertical-align: middle;
     }
-    .data-table tr:hover td { background: #fafbfc; }
+    .erp-table tr:hover td { background: #f8fafc; cursor: pointer; }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .status-confirmed { background: #dcfce7; color: #15803d; }
+    .status-pending { background: #fef3c7; color: #b45309; }
+    .status-canceled { background: #fee2e2; color: #b91c1c; }
 
-    /* 모달 / 로그인 창 */
+    /* 우측 상세정보 슬라이드오버 패널 (Detail Drawer) */
+    .drawer {
+      width: 380px;
+      min-width: 380px;
+      height: 100%;
+      background: #ffffff;
+      border-left: 1px solid var(--border);
+      box-shadow: -4px 0 15px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+      z-index: 15;
+      transform: translateX(100%);
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      position: absolute;
+      right: 0;
+      top: 0;
+    }
+    .drawer.open {
+      transform: translateX(0);
+    }
+    .drawer-header {
+      height: var(--topbar-h);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    .drawer-title { font-size: 15px; font-weight: 800; color: var(--text-main); }
+    .drawer-close {
+      background: transparent;
+      border: none;
+      font-size: 20px;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+    .drawer-close:hover { background: #e2e8f0; color: var(--text-main); }
+
+    .drawer-body {
+      flex: 1;
+      padding: 24px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .drawer-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .section-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .section-val {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      background: var(--bg-subtle);
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    .drawer-actions {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .drawer-btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* 로그인 모달 */
     .auth-overlay {
       position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(15, 23, 42, 0.75);
+      inset: 0;
+      background: rgba(15, 23, 42, 0.8);
       backdrop-filter: blur(4px);
-      z-index: 999;
+      z-index: 1000;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .auth-box {
+    .auth-card {
+      width: 400px;
       background: #ffffff;
-      width: 420px;
-      border-radius: 12px;
+      border-radius: 10px;
       padding: 36px 32px;
-      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+      box-shadow: var(--shadow-lg);
       text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
-    .auth-logo { width: 56px; height: 56px; border-radius: 12px; margin-bottom: 16px; }
-    .auth-title { font-size: 20px; font-weight: 800; color: var(--primary); margin-bottom: 8px; }
-    .auth-desc { font-size: 13.5px; color: var(--text-muted); margin-bottom: 24px; }
     .auth-input {
-      width: 100%;
-      padding: 12px 16px;
+      height: 42px;
+      padding: 0 16px;
       font-size: 15px;
+      text-align: center;
+      letter-spacing: 3px;
       border: 1px solid var(--border-dark);
       border-radius: var(--radius);
       outline: none;
-      margin-bottom: 12px;
-      text-align: center;
-      letter-spacing: 2px;
     }
-    .auth-input:focus { border-color: var(--accent); }
-    .auth-err { font-size: 12.5px; color: var(--red); margin-bottom: 12px; font-weight: 600; }
+    .auth-input:focus { border-color: var(--brand-accent); }
 
-    /* 토스트 메시지 */
+    /* 토스트 */
     .toast {
       position: fixed;
       bottom: 24px;
       right: 24px;
-      background: rgba(17, 24, 39, 0.95);
+      background: #0f172a;
       color: #ffffff;
-      padding: 12px 20px;
-      border-radius: var(--radius);
-      font-size: 14px;
+      padding: 12px 18px;
+      border-radius: 6px;
+      font-size: 13px;
       font-weight: 600;
-      box-shadow: var(--shadow-md);
-      z-index: 1000;
+      box-shadow: var(--shadow-lg);
+      z-index: 2000;
       display: none;
       align-items: center;
       gap: 8px;
     }
-    .toast.error { background: rgba(220, 38, 38, 0.95); }
+    .toast.err { background: #dc2626; }
   </style>
 </head>
 <body>
 
-  <!-- 인증 모달 -->
+  <!-- 관리자 로그인 모달 -->
   <div class="auth-overlay" id="authModal">
-    <div class="auth-box">
-      <img src="https://restreeco.github.io/bibong-admin/icon-192.png" alt="비봉골든케어 로고" class="auth-logo">
-      <h2 class="auth-title">관리자 대시보드 로그인</h2>
-      <p class="auth-desc">비봉골든케어재활요양원 면회·외출 관리 시스템</p>
-      <input type="password" id="pwInput" class="auth-input" placeholder="관리자 비밀번호 입력" autofocus>
-      <div id="authErr" class="auth-err" style="display:none"></div>
-      <button class="btn btn-primary" id="loginBtn" style="width:100%;padding:12px;font-size:15px">대시보드 열기</button>
+    <div class="auth-card">
+      <div style="display:flex;justify-content:center;margin-bottom:4px">
+        <img src="https://restreeco.github.io/bibong-admin/icon-192.png" width="48" height="48" style="border-radius:8px" alt="로고">
+      </div>
+      <div>
+        <h2 style="font-size:18px;font-weight:800;color:#0f172a">비봉골든케어 관리자 포털 (PC)</h2>
+        <p style="font-size:12.5px;color:#64748b;margin-top:4px">시스템 접속을 위해 관리자 비밀번호를 입력해 주세요.</p>
+      </div>
+      <input type="password" id="pwInput" class="auth-input" placeholder="비밀번호" autofocus>
+      <div id="authErr" style="font-size:12px;color:#dc2626;font-weight:700;display:none">비밀번호가 일치하지 않습니다.</div>
+      <button class="btn btn-primary" id="loginBtn" style="height:42px;font-size:14px;justify-content:center">대시보드 로그인</button>
     </div>
   </div>
 
-  <!-- 메인 헤더 -->
-  <header class="header">
-    <div class="header-inner">
-      <a href="#" class="brand">
-        <img src="https://restreeco.github.io/bibong-admin/icon-192.png" alt="로고">
-        <div>
-          <span class="brand-title">비봉골든케어재활요양원</span>
-          <span class="brand-badge">PC 대시보드</span>
-        </div>
-      </a>
+  <div class="app-layout">
+    <!-- 좌측 사이드바 (LNB) -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <img src="https://restreeco.github.io/bibong-admin/icon-192.png" alt="로고" class="sidebar-logo">
+        <span class="sidebar-title">비봉골든케어</span>
+        <span class="sidebar-badge">PC 관리자</span>
+      </div>
 
-      <div class="header-actions">
-        <div class="sync-status">
-          <span class="sync-dot" id="syncDot"></span>
-          <span id="syncText">연결 대기 중…</span>
+      <nav class="sidebar-nav">
+        <div class="nav-label">스케줄 관리</div>
+        <div class="nav-item active" id="menuTimetable" onclick="switchView('timetable')">
+          <span class="icon">📅</span>
+          <span>주간 타임테이블</span>
         </div>
-        <button class="btn btn-sm" id="refreshBtn">🔄 실시간 새로고침</button>
-        <button class="btn btn-sm" id="csvBtn">📥 CSV 엑셀 다운로드</button>
-        <button class="btn btn-sm" id="logoutBtn">로그아웃</button>
+        <div class="nav-item" id="menuTable" onclick="switchView('table')">
+          <span class="icon">📋</span>
+          <span>통합 예약 목록</span>
+          <span class="count" id="badgeTotalCount">0</span>
+        </div>
+
+        <div class="nav-label" style="margin-top:10px">빠른 필터</div>
+        <div class="nav-item" onclick="setQuickFilter('visit')">
+          <span class="icon">🔵</span>
+          <span>대면 면회만</span>
+        </div>
+        <div class="nav-item" onclick="setQuickFilter('outing')">
+          <span class="icon">🟢</span>
+          <span>외출 / 병원만</span>
+        </div>
+        <div class="nav-item" onclick="setQuickFilter('pending')">
+          <span class="icon">🟠</span>
+          <span>대기 건 승인 관리</span>
+          <span class="count" id="badgePendingCount" style="background:#b45309">0</span>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sync-indicator">
+          <div class="sync-indicator-dot" id="syncDot"></div>
+          <span id="syncText">연결 확인 중…</span>
+        </div>
+        <div class="user-profile">
+          <div class="user-info">
+            <span class="user-name">시설장 김종문</span>
+            <span class="user-role">최고 관리자 (권한 전체)</span>
+          </div>
+          <button class="btn-logout" id="logoutBtn">로그아웃</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 메인 워크스페이스 -->
+    <div class="main-wrap">
+      <!-- 탑바 -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="page-title" id="pageTitle">주간 예약 타임테이블</h1>
+          <div class="date-nav">
+            <button class="date-nav-btn" onclick="moveWeek(-7)">◀ 이전 주</button>
+            <button class="date-nav-btn" onclick="moveWeek(0)">이번 주</button>
+            <button class="date-nav-btn" onclick="moveWeek(7)">다음 주 ▶</button>
+            <span class="date-range-text" id="dateRangeIndicator">2026.12.02 ~ 2026.12.08</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" placeholder="어르신, 보호자, 연락처 검색">
+          </div>
+          <label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:4px;cursor:pointer;color:var(--text-muted)">
+            <input type="checkbox" id="showCanceledCheck"> 취소 건 포함
+          </label>
+          <button class="btn" onclick="fetchBookings(true)">🔄 실시간 새로고침</button>
+          <button class="btn" onclick="exportCsv()">📥 엑셀 CSV</button>
+        </div>
+      </header>
+
+      <!-- KPI 지표 바 -->
+      <div class="kpi-bar">
+        <div class="kpi-item">
+          <span class="kpi-label">오늘 일정:</span>
+          <span class="kpi-val" id="kpiToday" style="color:var(--brand-accent)">0건</span>
+        </div>
+        <div class="kpi-divider"></div>
+        <div class="kpi-item">
+          <span class="kpi-label">주간 총합계:</span>
+          <span class="kpi-val" id="kpiWeek">0건</span>
+        </div>
+        <div class="kpi-divider"></div>
+        <div class="kpi-item">
+          <span class="kpi-label">원내 면회:</span>
+          <span class="kpi-val" id="kpiVisits">0건</span>
+        </div>
+        <div class="kpi-divider"></div>
+        <div class="kpi-item">
+          <span class="kpi-label">원외 외출·병원:</span>
+          <span class="kpi-val" id="kpiOutings">0건</span>
+        </div>
+        <div class="kpi-divider"></div>
+        <div class="kpi-item">
+          <span class="kpi-label">케어포 연동 완료:</span>
+          <span class="kpi-val" id="kpiCarefor" style="color:#059669">0건</span>
+        </div>
+      </div>
+
+      <!-- 작업 공간 -->
+      <div class="workspace">
+        <!-- 1. 주간 2차원 매트릭스 타임테이블 뷰 -->
+        <div class="timetable-view" id="timetableView">
+          <div class="tt-grid" id="timetableGrid"></div>
+        </div>
+
+        <!-- 2. 전체 데이터 테이블 뷰 -->
+        <div class="table-view" id="tableView">
+          <table class="erp-table">
+            <thead>
+              <tr>
+                <th>접수번호</th>
+                <th>구분</th>
+                <th>일정 일시</th>
+                <th>어르신 성함</th>
+                <th>신청자 (관계)</th>
+                <th>보호자 연락처</th>
+                <th>복귀예정일</th>
+                <th>특이사항 / 사유</th>
+                <th>상태</th>
+                <th>케어포 연동</th>
+                <th>관리</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- 우측 상세정보 슬라이드 패널 (Detail Drawer) -->
+        <div class="drawer" id="detailDrawer">
+          <div class="drawer-header">
+            <span class="drawer-title">예약 상세 정보</span>
+            <button class="drawer-close" onclick="closeDrawer()">✕</button>
+          </div>
+          <div class="drawer-body" id="drawerBody">
+            <!-- 동적 렌더링 -->
+          </div>
+          <div class="drawer-actions" id="drawerActions">
+            <!-- 동적 버튼 -->
+          </div>
+        </div>
       </div>
     </div>
-  </header>
-
-  <!-- 컨테이너 -->
-  <main class="container">
-    <!-- 통계 카드 바 -->
-    <section class="stats-bar">
-      <div class="stat-card">
-        <span class="stat-label">오늘 면회·외출</span>
-        <span class="stat-value" id="stToday">0건</span>
-        <span class="stat-desc" id="stTodayDate">오늘 예정</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">이번 주 7일 합계</span>
-        <span class="stat-value" id="stWeek">0건</span>
-        <span class="stat-desc">월~일 예정 일정</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">면회 예약</span>
-        <span class="stat-value" id="stVisits" style="color:#2563eb">0건</span>
-        <span class="stat-desc">원내 대면 면회</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">외출 / 외박 / 병원</span>
-        <span class="stat-value" id="stOutings" style="color:#059669">0건</span>
-        <span class="stat-desc">원외 이동 일정</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">케어포 연동 완료</span>
-        <span class="stat-value" id="stCarefor" style="color:#7c3aed">0건</span>
-        <span class="stat-desc">케어포 10-7 연동됨</span>
-      </div>
-    </section>
-
-    <!-- 툴바 -->
-    <section class="toolbar">
-      <div class="toolbar-left">
-        <!-- 뷰 전환 -->
-        <div class="nav-group">
-          <button class="nav-btn active" id="viewWeekBtn">주간 7일 캘린더</button>
-          <button class="nav-btn" id="viewTableBtn">전체 데이터 목록</button>
-        </div>
-
-        <!-- 주간 이동 컨트롤 -->
-        <div class="nav-group" id="weekNavGroup">
-          <button class="nav-btn" id="prevWeekBtn">◀ 이전 7일</button>
-          <button class="nav-btn" id="todayWeekBtn">오늘</button>
-          <button class="nav-btn" id="nextWeekBtn">다음 7일 ▶</button>
-        </div>
-        <span class="date-indicator" id="dateRangeIndicator">2026.12.02 ~ 2026.12.08</span>
-      </div>
-
-      <div class="toolbar-right">
-        <!-- 유형 필터 -->
-        <div class="nav-group" id="typeFilterGroup">
-          <button class="nav-btn active" data-type="">전체</button>
-          <button class="nav-btn" data-type="visit">면회</button>
-          <button class="nav-btn" data-type="outing">외출</button>
-          <button class="nav-btn" data-type="overnight">외박</button>
-        </div>
-
-        <!-- 취소 포함 토글 -->
-        <label style="font-size:13px;display:flex;align-items:center;gap:4px;cursor:pointer">
-          <input type="checkbox" id="showCanceledCheck"> 취소 포함
-        </label>
-
-        <!-- 검색창 -->
-        <input type="text" id="searchInput" class="search-input" placeholder="어르신 / 신청자 / 연락처 검색">
-      </div>
-    </section>
-
-    <!-- 뷰 1: 주간 7일 캘린더 그리드 -->
-    <section id="weekViewContainer" class="week-grid"></section>
-
-    <!-- 뷰 2: 전체 테이블 뷰 -->
-    <section id="tableViewContainer" class="table-view" style="display:none">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>접수번호</th>
-            <th>유형</th>
-            <th>날짜 / 시간</th>
-            <th>어르신 성함</th>
-            <th>신청자 (관계)</th>
-            <th>연락처</th>
-            <th>복귀예정일</th>
-            <th>특이사항 / 비고</th>
-            <th>상태</th>
-            <th>케어포 연동</th>
-            <th>관리 작업</th>
-          </tr>
-        </thead>
-        <tbody id="tableBody"></tbody>
-      </table>
-    </section>
-  </main>
-
-  <footer style="text-align:center;padding:24px;font-size:12px;color:var(--text-muted);border-top:1px solid var(--border);margin-top:20px">
-    © 2026 김종문 (Restree). All rights reserved. · 비봉골든케어재활요양원 전용 관리 시스템
-  </footer>
+  </div>
 
   <div class="toast" id="toastBox"></div>
 
   <script>
     var API_URL = "https://script.google.com/macros/s/AKfycbxkjHPzezFdKkRpA1RskVpzp9Th5AFrkn2PtzlTxUZ_XUF_GJbAUNzznsgnLnt5luxRug/exec";
     var PW_DEFAULT = "b3558700!@";
-    var SESSION_KEY = "bibong.admin.pc.session.v1";
+    var SESSION_KEY = "bibong.admin.pc.session.v2";
     var DOW_KR = ["일", "월", "화", "수", "목", "금", "토"];
-    var TYPE_LABEL = { visit: "면회", outing: "외출", overnight: "외박", hospital: "병원" };
-    var STATUS_KR = { pending: "대기", confirmed: "확정", canceled: "취소" };
+    var TIME_SLOTS = [
+      "09:00", "09:30", "10:00", "10:30", "11:00", "11:30",
+      "13:00", "13:30", "14:00", "14:30", "15:00", "15:30", "16:00"
+    ];
+    var TYPE_MAP = { visit: "면회", outing: "외출", overnight: "외박", hospital: "병원" };
+    var STATUS_MAP = { confirmed: "확정", pending: "대기", canceled: "취소" };
 
     var state = {
       authed: false,
       bookings: [],
-      view: "week", // "week" or "table"
-      weekStartDate: getTodayStr(),
-      typeFilter: "",
-      showCanceled: false,
-      searchQuery: ""
+      currentView: "timetable",
+      weekStart: getTodayStr(),
+      selectedBooking: null,
+      searchQ: "",
+      filterType: "",
+      showCanceled: false
     };
 
     function $(sel) { return document.querySelector(sel); }
@@ -645,16 +842,16 @@
     }
     function pad(n) { return n < 10 ? "0" + n : "" + n; }
 
-    function addDays(dateStr, n) {
-      var d = new Date(dateStr + "T00:00:00");
+    function addDays(dStr, n) {
+      var d = new Date(dStr + "T00:00:00");
       d.setDate(d.getDate() + n);
       return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
     }
 
-    function showToast(msg, isErr) {
+    function toast(msg, isErr) {
       var t = $("#toastBox");
       t.textContent = msg;
-      t.className = "toast" + (isErr ? " error" : "");
+      t.className = "toast" + (isErr ? " err" : "");
       t.style.display = "flex";
       setTimeout(function () { t.style.display = "none"; }, 3000);
     }
@@ -676,45 +873,42 @@
         localStorage.setItem(SESSION_KEY, "1");
         state.authed = true;
         $("#authModal").style.display = "none";
-        showToast("대시보드에 로그인했습니다.");
+        toast("로그인되었습니다.");
         fetchBookings(true);
       } else {
         $("#authErr").style.display = "block";
-        $("#authErr").textContent = "비밀번호가 맞지 않습니다.";
       }
     });
-
     $("#pwInput").addEventListener("keypress", function (e) {
       if (e.key === "Enter") $("#loginBtn").click();
     });
-
     $("#logoutBtn").addEventListener("click", function () {
       localStorage.removeItem(SESSION_KEY);
       location.reload();
     });
 
     /* 서버 데이터 통신 */
-    function fetchBookings(showNotify) {
+    function fetchBookings(showToast) {
       var dot = $("#syncDot");
       var text = $("#syncText");
-      dot.className = "sync-dot busy";
-      text.textContent = "시트 동기화 중…";
+      dot.className = "sync-indicator-dot busy";
+      text.textContent = "동기화 중…";
 
       fetch(API_URL + "?action=list&t=" + Date.now())
         .then(function (r) { return r.json(); })
         .then(function (res) {
-          if (!res || !res.ok) throw new Error((res && res.error) || "응답 실패");
+          if (!res || !res.ok) throw new Error((res && res.error) || "통신 오류");
           state.bookings = (res.bookings || []).map(normalizeBooking);
-          dot.className = "sync-dot";
+          dot.className = "sync-indicator-dot";
           var now = new Date();
-          text.textContent = pad(now.getHours()) + ":" + pad(now.getMinutes()) + " 동기화됨 (총 " + state.bookings.length + "건)";
-          renderAll();
-          if (showNotify) showToast("최신 예약 데이터를 동기화했습니다.");
+          text.textContent = pad(now.getHours()) + ":" + pad(now.getMinutes()) + " 정상 연동됨";
+          renderApp();
+          if (showToast) toast("최신 예약 데이터를 동기화했습니다.");
         })
         .catch(function (err) {
-          dot.className = "sync-dot busy";
-          text.textContent = "동기화 오류: " + err.message;
-          showToast("동기화 실패: " + err.message, true);
+          dot.className = "sync-indicator-dot busy";
+          text.textContent = "동기화 실패";
+          toast("동기화 실패: " + err.message, true);
         });
     }
 
@@ -745,45 +939,50 @@
       }).then(function (r) { return r.json(); });
     }
 
-    /* 상태 변경 & 연동 삭제 */
     function updateStatus(id, newStatus) {
       if (newStatus === "canceled") {
         if (!confirm("이 예약을 삭제(취소)하시겠습니까?\n구글 시트와 케어포에서도 연동되어 자동으로 삭제됩니다.")) return;
       }
       postAction({ action: "status", id: id, status: newStatus })
         .then(function (res) {
-          if (!res || !res.ok) throw new Error((res && res.error) || "변경 실패");
+          if (!res || !res.ok) throw new Error("변경 실패");
           state.bookings.forEach(function (b) { if (b.id === id) b.status = newStatus; });
-          renderAll();
-          showToast(newStatus === "canceled" ? "예약을 삭제 처리했습니다. (케어포 연동 삭제)" : "상태를 '" + STATUS_KR[newStatus] + "'로 변경했습니다.");
+          renderApp();
+          if (state.selectedBooking && state.selectedBooking.id === id) {
+            state.selectedBooking.status = newStatus;
+            openDrawer(state.selectedBooking);
+          }
+          toast(newStatus === "canceled" ? "삭제 처리되었습니다. (케어포 연동 삭제)" : "상태가 '" + STATUS_MAP[newStatus] + "'(으)로 변경되었습니다.");
         })
-        .catch(function (err) {
-          showToast("변경 실패: " + err.message, true);
-        });
+        .catch(function (err) { toast("실패: " + err.message, true); });
     }
 
     function toggleCarefor(id, currentStatus) {
       var next = currentStatus === "완료" ? "대기" : "완료";
       postAction({ action: "markCareforSynced", id: id, status: next })
         .then(function (res) {
-          if (!res || !res.ok) throw new Error("케어포 상태 변경 실패");
+          if (!res || !res.ok) throw new Error("케어포 연동 상태 변경 실패");
           state.bookings.forEach(function (b) { if (b.id === id) b.careforStatus = next; });
-          renderAll();
-          showToast("케어포 연동 상태: " + next);
+          renderApp();
+          if (state.selectedBooking && state.selectedBooking.id === id) {
+            state.selectedBooking.careforStatus = next;
+            openDrawer(state.selectedBooking);
+          }
+          toast("케어포 상태: " + next);
         })
-        .catch(function (err) {
-          showToast("실패: " + err.message, true);
-        });
+        .catch(function (err) { toast("실패: " + err.message, true); });
     }
 
     /* 필터링 */
-    function filterBookings() {
-      var q = state.searchQuery.toLowerCase().trim();
+    function getFilteredBookings() {
+      var q = state.searchQ.toLowerCase().trim();
+      var qd = q.replace(/[^0-9]/g, "");
+
       return state.bookings.filter(function (b) {
         if (!state.showCanceled && b.status === "canceled") return false;
-        if (state.typeFilter && b.type !== state.typeFilter) return false;
+        if (state.filterType && b.type !== state.filterType && state.filterType !== "pending") return false;
+        if (state.filterType === "pending" && b.status !== "pending") return false;
         if (q) {
-          var qd = q.replace(/[^0-9]/g, "");
           var match = b.elderName.toLowerCase().indexOf(q) !== -1 ||
                       b.applicantName.toLowerCase().indexOf(q) !== -1 ||
                       (qd && b.phone.replace(/[^0-9]/g, "").indexOf(qd) !== -1) ||
@@ -795,222 +994,268 @@
       });
     }
 
-    /* 렌더링 */
-    function renderAll() {
-      renderStats();
-      if (state.view === "week") {
-        $("#weekViewContainer").style.display = "grid";
-        $("#tableViewContainer").style.display = "none";
-        renderWeekGrid();
+    /* 전체 렌더링 */
+    function renderApp() {
+      renderKpis();
+      if (state.currentView === "timetable") {
+        $("#timetableView").style.display = "flex";
+        $("#tableView").style.display = "none";
+        renderTimetable();
       } else {
-        $("#weekViewContainer").style.display = "none";
-        $("#tableViewContainer").style.display = "block";
-        renderTableView();
+        $("#timetableView").style.display = "none";
+        $("#tableView").style.display = "block";
+        renderTable();
       }
     }
 
-    function renderStats() {
+    function renderKpis() {
       var today = getTodayStr();
       var active = state.bookings.filter(function (b) { return b.status !== "canceled"; });
-      var todayCount = active.filter(function (b) { return b.date === today; }).length;
+      var todayCnt = active.filter(function (b) { return b.date === today; }).length;
 
       var weekDays = [];
-      for (var i = 0; i < 7; i++) weekDays.push(addDays(state.weekStartDate, i));
-      var weekCount = active.filter(function (b) { return weekDays.indexOf(b.date) !== -1; }).length;
+      for (var i = 0; i < 7; i++) weekDays.push(addDays(state.weekStart, i));
+      var weekCnt = active.filter(function (b) { return weekDays.indexOf(b.date) !== -1; }).length;
 
-      var visitCount = active.filter(function (b) { return b.type === "visit"; }).length;
-      var outingCount = active.filter(function (b) { return b.type !== "visit"; }).length;
-      var cfCount = active.filter(function (b) { return b.careforStatus === "완료"; }).length;
+      var visitCnt = active.filter(function (b) { return b.type === "visit"; }).length;
+      var outingCnt = active.filter(function (b) { return b.type !== "visit"; }).length;
+      var cfCnt = active.filter(function (b) { return b.careforStatus === "완료"; }).length;
+      var pendCnt = state.bookings.filter(function (b) { return b.status === "pending"; }).length;
 
-      $("#stToday").textContent = todayCount + "건";
-      $("#stWeek").textContent = weekCount + "건";
-      $("#stVisits").textContent = visitCount + "건";
-      $("#stOutings").textContent = outingCount + "건";
-      $("#stCarefor").textContent = cfCount + "건";
+      $("#kpiToday").textContent = todayCnt + "건";
+      $("#kpiWeek").textContent = weekCnt + "건";
+      $("#kpiVisits").textContent = visitCnt + "건";
+      $("#kpiOutings").textContent = outingCnt + "건";
+      $("#kpiCarefor").textContent = cfCnt + "건";
+
+      $("#badgeTotalCount").textContent = active.length;
+      $("#badgePendingCount").textContent = pendCnt;
     }
 
-    function renderWeekGrid() {
-      var container = $("#weekViewContainer");
-      container.innerHTML = "";
+    /* 1. 주간 2차원 매트릭스 타임테이블 렌더링 */
+    function renderTimetable() {
+      var grid = $("#timetableGrid");
+      grid.innerHTML = "";
+
       var today = getTodayStr();
-      var filtered = filterBookings();
+      var filtered = getFilteredBookings();
 
-      var endDate = addDays(state.weekStartDate, 6);
-      $("#dateRangeIndicator").textContent = state.weekStartDate + " ~ " + endDate;
+      var weekDates = [];
+      for (var i = 0; i < 7; i++) weekDates.push(addDays(state.weekStart, i));
+      $("#dateRangeIndicator").textContent = weekDates[0] + " ~ " + weekDates[6];
 
-      for (var i = 0; i < 7; i++) {
-        var curDate = addDays(state.weekStartDate, i);
-        var dt = new Date(curDate + "T00:00:00");
+      // 헤더 행 (시간 헤더 + 7개 요일 헤더)
+      var hTime = document.createElement("div");
+      hTime.className = "tt-header-cell";
+      hTime.innerHTML = '<span class="tt-day-name">시간</span>';
+      grid.appendChild(hTime);
+
+      weekDates.forEach(function (dStr) {
+        var dt = new Date(dStr + "T00:00:00");
         var dow = DOW_KR[dt.getDay()];
-        var isToday = curDate === today;
+        var isToday = dStr === today;
+        var dayCnt = filtered.filter(function (b) { return b.date === dStr; }).length;
 
-        var dayBookings = filtered.filter(function (b) { return b.date === curDate; });
-        dayBookings.sort(function (a, b) { return a.time.localeCompare(b.time); });
+        var hDay = document.createElement("div");
+        hDay.className = "tt-header-cell" + (isToday ? " today" : "");
+        hDay.innerHTML = '<div class="tt-day-name">' + dStr.slice(5) + ' (' + dow + ')' + (isToday ? ' · 오늘' : '') + '</div>' +
+                         '<div class="tt-day-sub">총 ' + dayCnt + '건</div>';
+        grid.appendChild(hDay);
+      });
 
-        var col = document.createElement("div");
-        col.className = "day-column";
+      // 시간대별 행들
+      TIME_SLOTS.forEach(function (timeStr) {
+        // 시간 열
+        var tCell = document.createElement("div");
+        tCell.className = "tt-time-cell";
+        tCell.textContent = timeStr;
+        grid.appendChild(tCell);
 
-        var headerHtml = '<div class="day-header' + (isToday ? " today" : "") + '">' +
-          '<span class="day-title">' + curDate.slice(5) + ' (' + dow + ')' + (isToday ? ' <span style="font-size:11px;color:#2563eb">오늘</span>' : '') + '</span>' +
-          '<span class="day-count' + (dayBookings.length ? " has-items" : "") + '">' + dayBookings.length + '건</span>' +
-          '</div>';
+        // 7개 요일 슬롯 셀
+        weekDates.forEach(function (dStr) {
+          var slotCell = document.createElement("div");
+          slotCell.className = "tt-slot-cell";
 
-        var bodyHtml = '<div class="day-body">';
-        if (!dayBookings.length) {
-          bodyHtml += '<div class="empty-day">예약 없음</div>';
-        } else {
-          dayBookings.forEach(function (b) {
-            var typ = b.type || "visit";
-            var typLabel = TYPE_LABEL[typ] || typ;
-            var isCanceled = b.status === "canceled";
-            var isPending = b.status === "pending";
-
-            bodyHtml += '<div class="booking-card type-' + typ + (isCanceled ? " status-canceled" : "") + '">' +
-              '<div class="card-top">' +
-                '<span class="time-badge">⏰ ' + b.time + '</span>' +
-                '<span class="type-pill ' + typ + '">' + typLabel + '</span>' +
-              '</div>' +
-              '<div class="elder-info">' +
-                escapeHtml(b.elderName) +
-                '<small>' + (b.relation ? escapeHtml(b.relation) : "보호자") + '</small>' +
-              '</div>' +
-              '<div class="visitor-info">' +
-                '<span>' + escapeHtml(b.applicantName) + '</span> · ' +
-                '<a href="tel:' + b.phone + '">📞 ' + escapeHtml(b.phone) + '</a>' +
-              '</div>' +
-              (b.returnDate ? '<div class="card-note">복귀: ' + b.returnDate + '</div>' : '') +
-              (b.note ? '<div class="card-note">' + escapeHtml(b.note) + '</div>' : '') +
-              '<div class="card-id-row">' +
-                '<span>' + b.id + '</span>' +
-                '<span style="font-weight:700;' + (isPending ? "color:var(--yellow)" : (isCanceled ? "color:var(--red)" : "color:var(--green)")) + '">' +
-                  STATUS_KR[b.status] + ' (케어포:' + b.careforStatus + ')' +
-                '</span>' +
-              '</div>' +
-              '<div class="card-actions">' +
-                (b.status !== "confirmed" ? '<button class="act-btn btn-ok" onclick="updateStatus(\'' + b.id + '\',\'confirmed\')">확정</button>' : '') +
-                (b.status !== "pending" ? '<button class="act-btn" onclick="updateStatus(\'' + b.id + '\',\'pending\')">대기</button>' : '') +
-                (!isCanceled ? '<button class="act-btn btn-del" onclick="updateStatus(\'' + b.id + '\',\'canceled\')">삭제</button>' : '') +
-              '</div>' +
-            '</div>';
+          var slotBookings = filtered.filter(function (b) {
+            return b.date === dStr && b.time === timeStr;
           });
-        }
-        bodyHtml += '</div>';
 
-        col.innerHTML = headerHtml + bodyHtml;
-        container.appendChild(col);
-      }
+          slotBookings.forEach(function (b) {
+            var typ = b.type || "visit";
+            var card = document.createElement("div");
+            card.className = "tt-card type-" + typ;
+            if (b.status === "canceled") card.style.opacity = "0.5";
+
+            card.innerHTML = '<div class="tt-card-head">' +
+              '<span class="tt-card-elder">' + escapeHtml(b.elderName) + '</span>' +
+              '<span class="tt-card-pill">' + (TYPE_MAP[typ] || typ) + '</span>' +
+              '</div>' +
+              '<div class="tt-card-applicant">' + escapeHtml(b.applicantName) + ' (' + escapeHtml(b.relation || "보호자") + ')</div>' +
+              (b.note ? '<div class="tt-card-note">' + escapeHtml(b.note) + '</div>' : '');
+
+            card.addEventListener("click", function (e) {
+              e.stopPropagation();
+              openDrawer(b);
+            });
+            slotCell.appendChild(card);
+          });
+
+          grid.appendChild(slotCell);
+        });
+      });
     }
 
-    function renderTableView() {
+    /* 2. 전체 데이터 테이블 렌더링 */
+    function renderTable() {
       var tbody = $("#tableBody");
-      var filtered = filterBookings();
+      var filtered = getFilteredBookings();
       filtered.sort(function (a, b) {
         if (a.date !== b.date) return a.date.localeCompare(b.date);
         return a.time.localeCompare(b.time);
       });
 
       if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:40px;color:#9ca3af">조건에 맞는 예약이 없습니다.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:40px;color:#94a3b8">해당 조건에 맞는 예약 내역이 없습니다.</td></tr>';
         return;
       }
 
       tbody.innerHTML = filtered.map(function (b) {
-        var isCanceled = b.status === "canceled";
-        return '<tr style="' + (isCanceled ? "opacity:0.5;background:#f9fafb" : "") + '">' +
-          '<td><b>' + b.id + '</b></td>' +
-          '<td><span class="type-pill ' + b.type + '">' + (TYPE_LABEL[b.type] || b.type) + '</span></td>' +
+        var isCanc = b.status === "canceled";
+        return '<tr onclick="openDrawerById(\'' + b.id + '\')" style="' + (isCanc ? "opacity:0.5;background:#f8fafc" : "") + '">' +
+          '<td><span style="font-family:monospace;font-weight:700">' + b.id + '</span></td>' +
+          '<td><span class="tt-card-pill">' + (TYPE_MAP[b.type] || b.type) + '</span></td>' +
           '<td><b>' + b.date + '</b> ' + b.time + '</td>' +
-          '<td><b style="font-size:15px">' + escapeHtml(b.elderName) + '</b></td>' +
-          '<td>' + escapeHtml(b.applicantName) + ' (' + escapeHtml(b.relation) + ')</td>' +
-          '<td><a href="tel:' + b.phone + '" style="color:#2563eb;text-decoration:none">' + escapeHtml(b.phone) + '</a></td>' +
+          '<td><strong style="font-size:14px;color:#0f172a">' + escapeHtml(b.elderName) + '</strong></td>' +
+          '<td>' + escapeHtml(b.applicantName) + ' (' + escapeHtml(b.relation || "보호자") + ')</td>' +
+          '<td><a href="tel:' + b.phone + '" style="color:#2563eb;text-decoration:none" onclick="event.stopPropagation()">' + escapeHtml(b.phone) + '</a></td>' +
           '<td>' + (b.returnDate || "-") + '</td>' +
-          '<td style="max-width:240px;font-size:12px;color:#4b5563">' + escapeHtml(b.note || "-") + '</td>' +
-          '<td><span style="font-weight:700;' + (b.status === "confirmed" ? "color:var(--green)" : (b.status === "canceled" ? "color:var(--red)" : "color:var(--yellow)")) + '">' + STATUS_KR[b.status] + '</span></td>' +
-          '<td><button class="act-btn btn-cf" onclick="toggleCarefor(\'' + b.id + '\',\'' + b.careforStatus + '\')">' + b.careforStatus + '</button></td>' +
-          '<td>' +
-            '<div style="display:flex;gap:4px">' +
-              (b.status !== "confirmed" ? '<button class="act-btn btn-ok" onclick="updateStatus(\'' + b.id + '\',\'confirmed\')">확정</button>' : '') +
-              (b.status !== "pending" ? '<button class="act-btn" onclick="updateStatus(\'' + b.id + '\',\'pending\')">대기</button>' : '') +
-              (!isCanceled ? '<button class="act-btn btn-del" onclick="updateStatus(\'' + b.id + '\',\'canceled\')">삭제</button>' : '') +
-            '</div>' +
-          '</td>' +
+          '<td style="max-width:260px;font-size:12px;color:#475569">' + escapeHtml(b.note || "-") + '</td>' +
+          '<td><span class="status-badge status-' + b.status + '">' + STATUS_MAP[b.status] + '</span></td>' +
+          '<td><button class="btn" style="height:26px;padding:0 8px;font-size:11px" onclick="event.stopPropagation();toggleCarefor(\'' + b.id + '\',\'' + b.careforStatus + '\')">' + b.careforStatus + '</button></td>' +
+          '<td><button class="btn btn-primary" style="height:26px;padding:0 8px;font-size:11px">상세</button></td>' +
         '</tr>';
       }).join("");
     }
 
-    function escapeHtml(str) {
-      return String(str || "").replace(/[&<>'"]/g, function (t) {
-        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", "\"": "&quot;" }[t];
-      });
+    /* 우측 상세 드로어 */
+    function openDrawerById(id) {
+      var b = state.bookings.find(function (item) { return item.id === id; });
+      if (b) openDrawer(b);
     }
 
-    /* 이벤트 바인딩 */
-    $("#refreshBtn").addEventListener("click", function () { fetchBookings(true); });
+    function openDrawer(b) {
+      state.selectedBooking = b;
+      var drawer = $("#detailDrawer");
+      var body = $("#drawerBody");
+      var acts = $("#drawerActions");
 
-    $("#viewWeekBtn").addEventListener("click", function () {
-      state.view = "week";
-      $("#viewWeekBtn").classList.add("active");
-      $("#viewTableBtn").classList.remove("active");
-      $("#weekNavGroup").style.display = "flex";
-      renderAll();
-    });
+      body.innerHTML = '' +
+        '<div class="drawer-section">' +
+          '<span class="section-label">접수번호 & 일정 일시</span>' +
+          '<div class="section-val" style="display:flex;justify-content:space-between;align-items:center">' +
+            '<span><b>' + b.date + '</b> (' + b.time + ')</span>' +
+            '<span style="font-family:monospace;font-size:12px;color:#64748b">' + b.id + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="drawer-section">' +
+          '<span class="section-label">어르신 성함 / 신청 구분</span>' +
+          '<div class="section-val" style="display:flex;justify-content:space-between;align-items:center">' +
+            '<span style="font-size:17px;font-weight:800;color:#0f172a">' + escapeHtml(b.elderName) + ' 어르신</span>' +
+            '<span class="status-badge status-' + b.status + '">' + (TYPE_MAP[b.type] || b.type) + ' · ' + STATUS_MAP[b.status] + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="drawer-section">' +
+          '<span class="section-label">신청자 (방문자) & 연락처</span>' +
+          '<div class="section-val">' +
+            '<div>' + escapeHtml(b.applicantName) + ' (' + escapeHtml(b.relation || "보호자") + ')</div>' +
+            '<div style="margin-top:4px"><a href="tel:' + b.phone + '" style="color:#2563eb;text-decoration:none;font-weight:700">📞 ' + escapeHtml(b.phone) + '</a></div>' +
+          '</div>' +
+        '</div>' +
+        (b.returnDate ? '<div class="drawer-section"><span class="section-label">복귀 예정일</span><div class="section-val">' + b.returnDate + '</div></div>' : '') +
+        '<div class="drawer-section">' +
+          '<span class="section-label">특이사항 / 사유 메모</span>' +
+          '<div class="section-val" style="min-height:60px;font-size:13px;color:#334155">' + (escapeHtml(b.note) || "입력된 특이사항 없음") + '</div>' +
+        '</div>' +
+        '<div class="drawer-section">' +
+          '<span class="section-label">케어포 연동 상태</span>' +
+          '<div class="section-val" style="display:flex;justify-content:space-between;align-items:center">' +
+            '<span>현재 상태: <b>' + b.careforStatus + '</b></span>' +
+            '<button class="btn" style="height:28px;font-size:12px" onclick="toggleCarefor(\'' + b.id + '\',\'' + b.careforStatus + '\')">상태 전환</button>' +
+          '</div>' +
+        '</div>';
 
-    $("#viewTableBtn").addEventListener("click", function () {
-      state.view = "table";
-      $("#viewTableBtn").classList.add("active");
-      $("#viewWeekBtn").classList.remove("active");
-      $("#weekNavGroup").style.display = "none";
-      renderAll();
-    });
+      acts.innerHTML = '<div class="drawer-btn-row">' +
+        (b.status !== "confirmed" ? '<button class="btn btn-accent" style="flex:1;height:38px;justify-content:center" onclick="updateStatus(\'' + b.id + '\',\'confirmed\')">확정 승인</button>' : '') +
+        (b.status !== "pending" ? '<button class="btn" style="flex:1;height:38px;justify-content:center" onclick="updateStatus(\'' + b.id + '\',\'pending\')">대기 전환</button>' : '') +
+        (b.status !== "canceled" ? '<button class="btn" style="color:#dc2626;border-color:#fca5a5;background:#fef2f2;height:38px;justify-content:center" onclick="updateStatus(\'' + b.id + '\',\'canceled\')">삭제 (케어포 연동)</button>' : '') +
+        '</div>';
 
-    $("#prevWeekBtn").addEventListener("click", function () {
-      state.weekStartDate = addDays(state.weekStartDate, -7);
-      renderAll();
-    });
-    $("#nextWeekBtn").addEventListener("click", function () {
-      state.weekStartDate = addDays(state.weekStartDate, 7);
-      renderAll();
-    });
-    $("#todayWeekBtn").addEventListener("click", function () {
-      state.weekStartDate = getTodayStr();
-      renderAll();
-    });
+      drawer.classList.add("open");
+    }
 
-    $$("#typeFilterGroup button").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        $$("#typeFilterGroup button").forEach(function (b) { b.classList.remove("active"); });
-        btn.classList.add("active");
-        state.typeFilter = btn.dataset.type;
-        renderAll();
-      });
+    function closeDrawer() {
+      $("#detailDrawer").classList.remove("open");
+      state.selectedBooking = null;
+    }
+
+    /* 뷰 전환 */
+    function switchView(viewName) {
+      state.currentView = viewName;
+      closeDrawer();
+      if (viewName === "timetable") {
+        $("#menuTimetable").classList.add("active");
+        $("#menuTable").classList.remove("active");
+        $("#pageTitle").textContent = "주간 예약 타임테이블";
+      } else {
+        $("#menuTable").classList.add("active");
+        $("#menuTimetable").classList.remove("active");
+        $("#pageTitle").textContent = "통합 예약 관리 목록";
+      }
+      renderApp();
+    }
+
+    function setQuickFilter(type) {
+      state.filterType = state.filterType === type ? "" : type;
+      renderApp();
+    }
+
+    function moveWeek(days) {
+      if (days === 0) state.weekStart = getTodayStr();
+      else state.weekStart = addDays(state.weekStart, days);
+      renderApp();
+    }
+
+    $("#searchInput").addEventListener("input", function (e) {
+      state.searchQ = e.target.value;
+      renderApp();
     });
 
     $("#showCanceledCheck").addEventListener("change", function (e) {
       state.showCanceled = e.target.checked;
-      renderAll();
+      renderApp();
     });
 
-    $("#searchInput").addEventListener("input", function (e) {
-      state.searchQuery = e.target.value;
-      renderAll();
-    });
-
-    $("#csvBtn").addEventListener("click", function () {
-      var rows = [["접수번호", "유형", "날짜", "시간", "어르신성함", "신청자", "관계", "연락처", "복귀예정일", "특이사항", "상태", "케어포연동"]];
+    function exportCsv() {
+      var rows = [["접수번호", "구분", "날짜", "시간", "어르신성함", "신청자", "관계", "연락처", "복귀일", "특이사항", "상태", "케어포연동"]];
       state.bookings.forEach(function (b) {
-        rows.push([b.id, TYPE_LABEL[b.type] || b.type, b.date, b.time, b.elderName, b.applicantName, b.relation, b.phone, b.returnDate, b.note, STATUS_KR[b.status] || b.status, b.careforStatus]);
+        rows.push([b.id, TYPE_MAP[b.type] || b.type, b.date, b.time, b.elderName, b.applicantName, b.relation, b.phone, b.returnDate, b.note, STATUS_MAP[b.status] || b.status, b.careforStatus]);
       });
-      var csvContent = "\uFEFF" + rows.map(function (e) {
-        return e.map(function (v) { return '"' + String(v || "").replace(/"/g, '""') + '"'; }).join(",");
+      var csv = "\uFEFF" + rows.map(function (r) {
+        return r.map(function (c) { return '"' + String(c || "").replace(/"/g, '""') + '"'; }).join(",");
       }).join("\r\n");
-      var blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      var link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = "비봉골든케어_면회예약목록_" + getTodayStr() + ".csv";
-      link.click();
-    });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = "비봉골든케어_면회외출목록_" + getTodayStr() + ".csv";
+      a.click();
+    }
 
-    // 시작
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>'"]/g, function (t) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", "\"": "&quot;" }[t];
+      });
+    }
+
+    // 초기화
     checkAuth();
   </script>
 </body>
