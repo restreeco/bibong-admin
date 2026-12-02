@@ -783,9 +783,10 @@
         if (!state.showCanceled && b.status === "canceled") return false;
         if (state.typeFilter && b.type !== state.typeFilter) return false;
         if (q) {
+          var qd = q.replace(/[^0-9]/g, "");
           var match = b.elderName.toLowerCase().indexOf(q) !== -1 ||
                       b.applicantName.toLowerCase().indexOf(q) !== -1 ||
-                      b.phone.replace(/[^0-9]/g, "").indexOf(q.replace(/[^0-9]/g, "")) !== -1 ||
+                      (qd && b.phone.replace(/[^0-9]/g, "").indexOf(qd) !== -1) ||
                       b.note.toLowerCase().indexOf(q) !== -1 ||
                       b.id.toLowerCase().indexOf(q) !== -1;
           if (!match) return false;
