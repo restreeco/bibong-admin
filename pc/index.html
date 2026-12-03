@@ -826,7 +826,7 @@
       authed: false,
       bookings: [],
       currentView: "timetable",
-      weekStart: getTodayStr(),
+      weekStart: weekStartOf(getTodayStr()),
       selectedBooking: null,
       searchQ: "",
       filterType: "",
@@ -839,6 +839,17 @@
     function getTodayStr() {
       var d = new Date();
       return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+    }
+    function weekStartOf(dStr) {
+      var d = new Date(dStr + "T00:00:00");
+      d.setDate(d.getDate() - d.getDay());
+      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+    }
+    function buildSlots(bookings) {
+      var set = {};
+      TIME_SLOTS.forEach(function (t) { set[t] = 1; });
+      bookings.forEach(function (b) { if (b.time) set[b.time] = 1; });
+      return Object.keys(set).sort();
     }
     function pad(n) { return n < 10 ? "0" + n : "" + n; }
 
@@ -1063,8 +1074,8 @@
         grid.appendChild(hDay);
       });
 
-      // 시간대별 행들
-      TIME_SLOTS.forEach(function (timeStr) {
+      // 시간대별 행들 (기본 슬롯 + 실제 예약 시간 합집합)
+      buildSlots(filtered).forEach(function (timeStr) {
         // 시간 열
         var tCell = document.createElement("div");
         tCell.className = "tt-time-cell";
@@ -1220,7 +1231,7 @@
     }
 
     function moveWeek(days) {
-      if (days === 0) state.weekStart = getTodayStr();
+      if (days === 0) state.weekStart = weekStartOf(getTodayStr());
       else state.weekStart = addDays(state.weekStart, days);
       renderApp();
     }
