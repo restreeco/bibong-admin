@@ -203,6 +203,7 @@
     /* 메인 컨텐츠 영역 */
     .main-wrap {
       flex: 1;
+      min-width: 0;
       height: 100%;
       display: flex;
       flex-direction: column;
@@ -212,32 +213,59 @@
 
     /* 탑바 */
     .topbar {
-      height: var(--topbar-h);
       min-height: var(--topbar-h);
-      padding: 0 24px;
+      padding: 8px 20px;
       background: #ffffff;
       border-bottom: 1px solid var(--border);
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 10px 16px;
       z-index: 10;
     }
     .topbar-left {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 16px;
+      gap: 10px 14px;
+      min-width: 0;
     }
+    .btn-menu-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-dark);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .btn-menu-toggle:hover { background: var(--bg-subtle); }
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 25;
+    }
+    .sidebar-backdrop.open { display: block; }
     .page-title {
-      font-size: 17px;
+      font-size: clamp(15px, 1.3vw, 17px);
       font-weight: 800;
       color: var(--text-main);
       letter-spacing: -0.3px;
+      white-space: nowrap;
     }
     .date-nav {
       display: flex;
       align-items: center;
-      gap: 6px;
+      flex-wrap: wrap;
+      gap: 4px;
       background: var(--bg-subtle);
       border: 1px solid var(--border);
       padding: 3px 6px;
@@ -252,19 +280,23 @@
       color: var(--text-muted);
       cursor: pointer;
       border-radius: 4px;
+      white-space: nowrap;
     }
     .date-nav-btn:hover { background: #e2e8f0; color: var(--text-main); }
     .date-range-text {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--text-main);
       padding: 0 6px;
+      white-space: nowrap;
     }
 
     .topbar-right {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      min-width: 0;
     }
     .search-box {
       position: relative;
@@ -272,7 +304,7 @@
       align-items: center;
     }
     .search-box input {
-      width: 240px;
+      width: clamp(150px, 16vw, 240px);
       height: 34px;
       padding: 0 12px 0 32px;
       font-size: 13px;
@@ -318,26 +350,28 @@
 
     /* 대시보드 요약 지표 바 (Kpi Bar) */
     .kpi-bar {
-      padding: 12px 24px;
+      padding: 10px 20px;
       background: var(--bg-subtle);
       border-bottom: 1px solid var(--border);
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 20px;
+      gap: 8px 16px;
     }
     .kpi-item {
       display: flex;
       align-items: baseline;
-      gap: 8px;
+      gap: 6px;
+      white-space: nowrap;
     }
     .kpi-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
-    .kpi-val { font-size: 16px; font-weight: 800; color: var(--text-main); }
-    .kpi-divider { width: 1px; height: 16px; background: var(--border); }
+    .kpi-val { font-size: 15px; font-weight: 800; color: var(--text-main); }
+    .kpi-divider { width: 1px; height: 14px; background: var(--border); }
 
     /* 워크스페이스 컨텐츠 영역 */
     .workspace {
       flex: 1;
-      height: calc(100vh - var(--topbar-h) - 45px);
+      min-height: 0;
       overflow: hidden;
       display: flex;
       position: relative;
@@ -346,6 +380,7 @@
     /* 1. 주간 타임테이블 매트릭스 뷰 */
     .timetable-view {
       flex: 1;
+      min-width: 0;
       height: 100%;
       overflow: auto;
       display: flex;
@@ -354,8 +389,8 @@
     }
     .tt-grid {
       display: grid;
-      grid-template-columns: 80px repeat(7, minmax(180px, 1fr));
-      min-width: 1340px;
+      grid-template-columns: clamp(54px, 5vw, 76px) repeat(7, minmax(0, 1fr));
+      width: 100%;
       border-bottom: 1px solid var(--border);
     }
     .tt-header-cell {
@@ -389,14 +424,15 @@
       justify-content: center;
     }
     .tt-slot-cell {
-      padding: 6px;
+      padding: 5px;
+      min-width: 0;
       border-right: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
       background: #ffffff;
-      min-height: 72px;
+      min-height: 68px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       transition: background 0.1s;
     }
     .tt-slot-cell:hover { background: #fafbfc; }
@@ -405,7 +441,8 @@
     .tt-card {
       background: #ffffff;
       border-radius: 5px;
-      padding: 7px 9px;
+      padding: 6px 8px;
+      min-width: 0;
       box-shadow: var(--shadow-sm);
       cursor: pointer;
       display: flex;
@@ -427,22 +464,30 @@
       align-items: center;
       justify-content: space-between;
       gap: 4px;
+      min-width: 0;
     }
     .tt-card-elder {
-      font-size: 13.5px;
+      font-size: clamp(11.5px, 1vw, 13.5px);
       font-weight: 800;
       color: #0f172a;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .tt-card-pill {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
-      padding: 1px 5px;
+      padding: 1px 4px;
       border-radius: 3px;
       background: rgba(0,0,0,0.06);
+      flex-shrink: 0;
     }
     .tt-card-applicant {
-      font-size: 12px;
+      font-size: clamp(11px, 0.9vw, 12px);
       color: #334155;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .tt-card-note {
       font-size: 11px;
@@ -502,8 +547,8 @@
 
     /* 우측 상세정보 슬라이드오버 패널 (Detail Drawer) */
     .drawer {
-      width: 380px;
-      min-width: 380px;
+      width: min(380px, 100vw);
+      min-width: 0;
       height: 100%;
       background: #ffffff;
       border-left: 1px solid var(--border);
@@ -595,10 +640,10 @@
       justify-content: center;
     }
     .auth-card {
-      width: 400px;
+      width: min(400px, calc(100vw - 32px));
       background: #ffffff;
       border-radius: 10px;
-      padding: 36px 32px;
+      padding: clamp(24px, 4vw, 36px) clamp(20px, 4vw, 32px);
       box-shadow: var(--shadow-lg);
       text-align: center;
       display: flex;
@@ -635,6 +680,34 @@
       gap: 8px;
     }
     .toast.err { background: #dc2626; }
+
+    /* PC 창 크기·확대/축소·해상도 반응형 브레이크포인트 */
+    @media (max-width: 1280px) {
+      :root { --sidebar-w: 204px; }
+      .topbar { padding: 8px 14px; }
+      .kpi-bar { padding: 8px 14px; gap: 6px 12px; }
+      .btn { padding: 0 10px; font-size: 12px; height: 32px; }
+      .search-box input { height: 32px; font-size: 12px; }
+    }
+    @media (max-width: 1024px) {
+      .btn-menu-toggle { display: inline-flex; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        z-index: 30;
+        transform: translateX(-100%);
+        transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .tt-grid { min-width: 780px; }
+    }
+    @media (max-width: 640px) {
+      .kpi-divider { display: none; }
+      .search-box { width: 100%; }
+      .search-box input { width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -655,9 +728,11 @@
     </div>
   </div>
 
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar(false)"></div>
+
   <div class="app-layout">
     <!-- 좌측 사이드바 (LNB) -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="appSidebar">
       <div class="sidebar-header">
         <img src="https://restreeco.github.io/bibong-admin/icon-192.png" alt="로고" class="sidebar-logo">
         <span class="sidebar-title">비봉골든케어</span>
@@ -712,6 +787,7 @@
       <!-- 탑바 -->
       <header class="topbar">
         <div class="topbar-left">
+          <button class="btn-menu-toggle" type="button" onclick="toggleSidebar()" aria-label="메뉴 열기">☰</button>
           <h1 class="page-title" id="pageTitle">주간 예약 타임테이블</h1>
           <div class="date-nav">
             <button class="date-nav-btn" onclick="moveWeek(-7)">◀ 이전 주</button>
@@ -899,6 +975,7 @@
     });
 
     /* 서버 데이터 통신 */
+    var lastFetchAt = 0;
     function fetchBookings(showToast) {
       var dot = $("#syncDot");
       var text = $("#syncText");
@@ -910,6 +987,7 @@
         .then(function (res) {
           if (!res || !res.ok) throw new Error((res && res.error) || "통신 오류");
           state.bookings = (res.bookings || []).map(normalizeBooking);
+          lastFetchAt = Date.now();
           dot.className = "sync-indicator-dot";
           var now = new Date();
           text.textContent = pad(now.getHours()) + ":" + pad(now.getMinutes()) + " 정상 연동됨";
@@ -921,6 +999,15 @@
           text.textContent = "동기화 실패";
           toast("동기화 실패: " + err.message, true);
         });
+    }
+
+    function toggleSidebar(force) {
+      var sb = $("#appSidebar");
+      var bd = $("#sidebarBackdrop");
+      if (!sb || !bd) return;
+      var open = typeof force === "boolean" ? force : !sb.classList.contains("open");
+      sb.classList.toggle("open", open);
+      bd.classList.toggle("open", open);
     }
 
     function normalizeBooking(b) {
@@ -1213,6 +1300,7 @@
     function switchView(viewName) {
       state.currentView = viewName;
       closeDrawer();
+      toggleSidebar(false);
       if (viewName === "timetable") {
         $("#menuTimetable").classList.add("active");
         $("#menuTable").classList.remove("active");
@@ -1227,6 +1315,7 @@
 
     function setQuickFilter(type) {
       state.filterType = state.filterType === type ? "" : type;
+      toggleSidebar(false);
       renderApp();
     }
 
@@ -1266,8 +1355,23 @@
       });
     }
 
-    // 초기화
+    // 초기화 및 자동 새로고침 (60초 주기 + 창 복귀 시 15초 경과 시)
     checkAuth();
+    setInterval(function () {
+      if (localStorage.getItem(SESSION_KEY) === "1" && !document.hidden) {
+        fetchBookings(false);
+      }
+    }, 60000);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && localStorage.getItem(SESSION_KEY) === "1" && Date.now() - lastFetchAt > 15000) {
+        fetchBookings(false);
+      }
+    });
+    window.addEventListener("focus", function () {
+      if (localStorage.getItem(SESSION_KEY) === "1" && Date.now() - lastFetchAt > 15000) {
+        fetchBookings(false);
+      }
+    });
   </script>
 </body>
 </html>
