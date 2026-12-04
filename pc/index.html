@@ -662,6 +662,54 @@
     }
     .auth-input:focus { border-color: var(--brand-accent); }
 
+    /* 예약 변경 모달 */
+    .edit-card {
+      width: min(620px, calc(100vw - 32px));
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 20px 22px 18px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .edit-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .edit-head h3 { font-size: 16px; font-weight: 800; color: var(--text-main); }
+    .edit-head p { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+    .edit-close { background: transparent; border: none; font-size: 18px; color: var(--text-muted); cursor: pointer; padding: 2px 6px; border-radius: 4px; }
+    .edit-close:hover { background: #e2e8f0; color: var(--text-main); }
+    .edit-elder {
+      background: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--radius);
+      padding: 9px 12px; font-size: 12.5px; font-weight: 700; color: #1e3a5f;
+    }
+    .edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .edit-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .edit-field.full { grid-column: 1 / -1; }
+    .edit-field label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
+    .edit-field input, .edit-field select, .edit-field textarea {
+      width: 100%; height: 36px; padding: 0 10px; font-size: 13px;
+      border: 1px solid var(--border-dark); border-radius: var(--radius);
+      background: #ffffff; color: var(--text-main); outline: none;
+    }
+    .edit-field textarea { height: auto; min-height: 66px; padding: 8px 10px; line-height: 1.5; }
+    .edit-field input:focus, .edit-field select:focus, .edit-field textarea:focus {
+      border-color: var(--brand-accent); box-shadow: 0 0 0 2px rgba(37,99,235,.12);
+    }
+    .edit-slots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+    .edit-slots button {
+      height: 44px; border: 1px solid var(--border-dark); background: #ffffff;
+      border-radius: var(--radius); font-size: 12.5px; font-weight: 700; color: var(--text-main); cursor: pointer;
+    }
+    .edit-slots button small { display: block; font-size: 10.5px; font-weight: 600; color: var(--text-muted); margin-top: 1px; }
+    .edit-slots button.on { background: var(--brand); border-color: var(--brand); color: #ffffff; }
+    .edit-slots button.on small { color: rgba(255,255,255,.82); }
+    .edit-slots button:disabled { background: #f1f5f9; border-color: #e2e8f0; color: #94a3b8; cursor: not-allowed; }
+    .edit-slots button:disabled small { color: #94a3b8; }
+    .edit-foot { display: flex; gap: 8px; justify-content: flex-end; }
+    .edit-foot .btn { height: 38px; }
+
     /* 토스트 */
     .toast {
       position: fixed;
@@ -886,6 +934,11 @@
 
   <div class="toast" id="toastBox"></div>
 
+  <!-- 예약 변경 모달 -->
+  <div class="auth-overlay" id="editModal" style="display:none">
+    <div class="edit-card" id="editCard" role="dialog" aria-modal="true" aria-label="예약 변경"></div>
+  </div>
+
   <script>
     var API_URL = "https://script.google.com/macros/s/AKfycbxkjHPzezFdKkRpA1RskVpzp9Th5AFrkn2PtzlTxUZ_XUF_GJbAUNzznsgnLnt5luxRug/exec";
     var PW_DEFAULT = "b3558700!@";
@@ -1021,6 +1074,7 @@
         relation: String(b.relation || ""),
         phone: String(b.phone || ""),
         returnDate: String(b.returnDate || "").slice(0, 10),
+        hospitalName: String(b.hospitalName || ""),
         note: String(b.note || ""),
         status: String(b.status || "confirmed"),
         careforStatus: String(b.careforStatus || "완료"),
@@ -1069,6 +1123,270 @@
           toast("케어포 상태: " + next);
         })
         .catch(function (err) { toast("실패: " + err.message, true); });
+    }
+
+    /* =====================================================================
+       예약 변경 (2026-12-04)
+       · Apps Script v3에는 수정 action이 없어, 새 예약 create → (원래 '확정'이면 confirmed)
+         → 기존 예약 status canceled 순서로 저장합니다.
+       · 같은 시간대·같은 연락처로 옮길 때는 서버 중복 검사에 기존 예약 자신이 걸리므로
+         그때만 기존 예약을 먼저 취소하고, 새 예약이 실패하면 기존 상태를 되돌립니다.
+       ===================================================================== */
+    var SLOTS = ["10:30", "11:00", "13:30", "14:00", "15:00", "16:00"];
+    var MORNING_SLOTS = ["10:30", "11:00"];
+    var RESTRICTED_WEEKDAYS = [1, 2, 3];
+    var DAILY_CAP = 3;
+    var SLOT_CAP = 2;
+    var WINDOW_DAYS = 60;
+    var RELATION_OPTIONS = ["", "보호자(자녀)", "배우자", "형제·자매", "며느리·사위", "손자·손녀", "친척", "지인"];
+    var TYPE_OPTIONS = [["visit", "면회"], ["outing", "외출"], ["overnight", "외박"], ["hospital", "병원"]];
+    var editCtx = null;
+
+    function slotUsed(dateStr, time, exceptId) {
+      return state.bookings.filter(function (b) {
+        return b.status !== "canceled" && b.date === dateStr && b.time === time &&
+          b.type === "visit" && (!exceptId || b.id !== exceptId);
+      }).length;
+    }
+    function dayUsed(dateStr, exceptId) {
+      return state.bookings.filter(function (b) {
+        return b.status !== "canceled" && b.date === dateStr && b.type === "visit" &&
+          (!exceptId || b.id !== exceptId);
+      }).length;
+    }
+    function checkRules(dateStr, time, type, exceptId) {
+      var today = getTodayStr();
+      if (!dateStr) return { ok: false, reason: "날짜를 선택해 주세요." };
+      if (!time) return { ok: false, reason: "시간을 선택해 주세요." };
+      if (dateStr < today) return { ok: false, reason: "지난 날짜입니다." };
+      if (type === "visit" && dateStr <= today) return { ok: false, reason: "면회는 내일 이후부터 가능합니다." };
+      if (dateStr > addDays(today, WINDOW_DAYS)) return { ok: false, reason: "예약 가능 기간(" + WINDOW_DAYS + "일)을 넘었습니다." };
+      if (type === "hospital") return { ok: true };
+      if (SLOTS.indexOf(time) === -1) return { ok: false, reason: "예약 가능 시간이 아닙니다." };
+      var dow = new Date(dateStr + "T00:00:00").getDay();
+      if (RESTRICTED_WEEKDAYS.indexOf(dow) !== -1 && MORNING_SLOTS.indexOf(time) !== -1) return { ok: false, reason: "오전 불가" };
+      if (type !== "visit") return { ok: true };
+      if (RESTRICTED_WEEKDAYS.indexOf(dow) !== -1 && dayUsed(dateStr, exceptId) >= DAILY_CAP) return { ok: false, reason: "하루 " + DAILY_CAP + "건 마감" };
+      if (slotUsed(dateStr, time, exceptId) >= SLOT_CAP) return { ok: false, reason: "정원 마감" };
+      return { ok: true };
+    }
+
+    function openEditDrawer() {
+      if (state.selectedBooking) openEdit(state.selectedBooking.id);
+    }
+
+    function openEdit(id) {
+      var b = state.bookings.find(function (x) { return x.id === id; });
+      if (!b) { toast("예약을 찾지 못했습니다.", true); return; }
+      editCtx = { old: b, ed: { type: b.type, date: b.date, time: b.time } };
+
+      var typeOpts = TYPE_OPTIONS.map(function (o) {
+        return '<option value="' + o[0] + '"' + (o[0] === b.type ? " selected" : "") + ">" + o[1] + "</option>";
+      }).join("");
+      var relOpts = RELATION_OPTIONS.map(function (r) {
+        return '<option value="' + escapeHtml(r) + '"' + (r === b.relation ? " selected" : "") + ">" + (r || "선택") + "</option>";
+      }).join("");
+
+      $("#editCard").innerHTML =
+        '<div class="edit-head">' +
+          '<div><h3>예약 변경</h3><p>기존 예약은 취소되고 새 접수번호로 다시 접수됩니다.</p></div>' +
+          '<button class="edit-close" type="button" onclick="closeEdit()" aria-label="닫기">✕</button>' +
+        '</div>' +
+        '<div class="edit-elder">' + escapeHtml(b.elderName) + ' 어르신 · 접수 ' + escapeHtml(b.id) + ' · ' + (STATUS_MAP[b.status] || b.status) + '</div>' +
+        '<div class="edit-grid">' +
+          '<div class="edit-field"><label for="edType">유형</label><select id="edType">' + typeOpts + '</select></div>' +
+          '<div class="edit-field"><label for="edDate">날짜</label><input type="date" id="edDate" value="' + escapeHtml(b.date) + '"></div>' +
+          '<div class="edit-field full" id="edSlotField" style="grid-column:1/-1"><label>시간</label><div class="edit-slots" id="edSlots"></div></div>' +
+          '<div class="edit-field" id="edHospTimeField" style="display:none"><label for="edTime">방문 시간</label><input type="time" id="edTime" step="600"></div>' +
+          '<div class="edit-field"><label for="edApplicant">신청자 성함</label><input type="text" id="edApplicant" maxlength="20" value="' + escapeHtml(b.applicantName) + '"></div>' +
+          '<div class="edit-field" id="edRelationField"><label for="edRelation">관계</label><select id="edRelation">' + relOpts + '</select></div>' +
+          '<div class="edit-field"><label for="edPhone">연락처</label><input type="tel" id="edPhone" maxlength="13" value="' + escapeHtml(b.phone) + '"></div>' +
+          '<div class="edit-field" id="edReturnField" style="display:none"><label for="edReturnDate">복귀 예정일</label><input type="date" id="edReturnDate" value="' + escapeHtml(b.returnDate || "") + '"></div>' +
+          '<div class="edit-field full" id="edHospitalField" style="display:none"><label for="edHospitalName">병원명 / 진료과</label><input type="text" id="edHospitalName" maxlength="60" value="' + escapeHtml(b.hospitalName || "") + '"></div>' +
+          '<div class="edit-field full"><label for="edNote">특이사항</label><textarea id="edNote" maxlength="300">' + escapeHtml(b.note || "") + '</textarea></div>' +
+        '</div>' +
+        '<div class="edit-foot">' +
+          '<button class="btn" type="button" onclick="closeEdit()">닫기</button>' +
+          '<button class="btn btn-primary" type="button" id="edSave">변경 저장</button>' +
+        '</div>';
+
+      $("#editModal").style.display = "flex";
+      $("#edType").addEventListener("change", function () {
+        var ed = editCtx.ed;
+        ed.type = this.value;
+        if (ed.type !== "hospital" && SLOTS.indexOf(ed.time) === -1) ed.time = null;
+        syncEditFields();
+        drawEditSlots();
+      });
+      $("#edDate").addEventListener("change", function () {
+        var ed = editCtx.ed;
+        ed.date = this.value;
+        if (ed.time && !checkRules(ed.date, ed.time, ed.type, editCtx.old.id).ok) ed.time = null;
+        syncEditFields();
+        drawEditSlots();
+      });
+      $("#edTime").addEventListener("input", function () { editCtx.ed.time = this.value; });
+      $("#edSave").addEventListener("click", saveEdit);
+
+      syncEditFields();
+      drawEditSlots();
+    }
+
+    function closeEdit() {
+      $("#editModal").style.display = "none";
+      $("#editCard").innerHTML = "";
+      editCtx = null;
+    }
+
+    function syncEditFields() {
+      if (!editCtx) return;
+      var ed = editCtx.ed;
+      var isHosp = ed.type === "hospital";
+      $("#edRelationField").style.display = isHosp ? "none" : "flex";
+      $("#edReturnField").style.display = ed.type === "overnight" ? "flex" : "none";
+      $("#edHospitalField").style.display = isHosp ? "flex" : "none";
+      $("#edSlotField").style.display = isHosp ? "none" : "flex";
+      $("#edHospTimeField").style.display = isHosp ? "flex" : "none";
+      if (isHosp) $("#edTime").value = ed.time || "";
+      var dateEl = $("#edDate");
+      if (dateEl) {
+        dateEl.min = ed.type === "visit" ? addDays(getTodayStr(), 1) : getTodayStr();
+        dateEl.max = addDays(getTodayStr(), WINDOW_DAYS);
+      }
+      var rd = $("#edReturnDate");
+      if (rd) rd.min = addDays(ed.date || getTodayStr(), 1);
+    }
+
+    function drawEditSlots() {
+      if (!editCtx) return;
+      var ed = editCtx.ed, old = editCtx.old;
+      var box = $("#edSlots");
+      if (!box) return;
+      if (ed.type === "hospital") { box.innerHTML = ""; return; }
+
+      var html = "";
+      SLOTS.forEach(function (time) {
+        var chk = checkRules(ed.date, time, ed.type, old.id);
+        var used = slotUsed(ed.date, time, old.id);
+        var left = Math.max(0, SLOT_CAP - used);
+        var label;
+        if (!chk.ok) {
+          if (chk.reason === "오전 불가") label = "오전 불가";
+          else if (chk.reason === "정원 마감") label = "마감";
+          else if (chk.reason === "하루 " + DAILY_CAP + "건 마감") label = "하루 마감";
+          else if (chk.reason.indexOf("내일") !== -1) label = "내일부터";
+          else label = "불가";
+        } else if (ed.type === "visit") {
+          label = "잔여 " + left + "팀";
+        } else {
+          label = "가능";
+        }
+        html += '<button type="button" data-time="' + time + '"' +
+          (ed.time === time ? ' class="on"' : "") + (chk.ok ? "" : " disabled") + '>' +
+          time + '<small>' + label + '</small></button>';
+      });
+      box.innerHTML = html;
+      Array.prototype.forEach.call(box.querySelectorAll("button"), function (btn) {
+        btn.addEventListener("click", function () {
+          editCtx.ed.time = btn.dataset.time;
+          drawEditSlots();
+        });
+      });
+    }
+
+    function apiCreate(rec) {
+      return postAction({ action: "create", booking: rec }).then(function (res) {
+        if (!res || !res.ok || !res.booking) throw new Error((res && res.error) || "저장 실패");
+        return normalizeBooking(res.booking);
+      });
+    }
+    function apiStatus(id, status) {
+      return postAction({ action: "status", id: id, status: status }).then(function (res) {
+        if (!res || !res.ok) throw new Error((res && res.error) || "상태 변경 실패");
+        return res;
+      });
+    }
+
+    function saveEdit() {
+      if (!editCtx) return;
+      var b = editCtx.old, ed = editCtx.ed;
+      if (!ed.date || !ed.time) { toast("날짜와 시간을 선택해 주세요.", true); return; }
+
+      var applicantName = $("#edApplicant").value.trim();
+      var phone = $("#edPhone").value.trim();
+      var relation = ed.type === "hospital" ? "" : $("#edRelation").value;
+      var note = $("#edNote").value.trim();
+      var returnDate = ed.type === "overnight" ? $("#edReturnDate").value : "";
+      var hospitalName = ed.type === "hospital" ? $("#edHospitalName").value.trim() : "";
+
+      if (!applicantName) { toast("신청자 성함을 입력해 주세요.", true); return; }
+      if (ed.type !== "hospital" && !relation) { toast("관계를 선택해 주세요.", true); return; }
+      if (!/^0\d{8,10}$/.test(phone.replace(/[^0-9]/g, ""))) { toast("연락처를 정확히 입력해 주세요.", true); return; }
+      if (ed.type === "overnight" && (!returnDate || returnDate <= ed.date)) { toast("복귀 예정일을 다음 날 이후로 선택해 주세요.", true); return; }
+
+      var chk = checkRules(ed.date, ed.time, ed.type, b.id);
+      if (!chk.ok) { toast(chk.reason, true); drawEditSlots(); return; }
+
+      var rec = {
+        id: "", type: ed.type, date: ed.date, time: ed.time, elderName: b.elderName,
+        applicantName: applicantName, relation: relation, phone: phone,
+        returnDate: returnDate, hospitalName: hospitalName, note: note,
+        status: "pending", createdAt: ""
+      };
+
+      var oldStatus = b.status;
+      var dedupSame = rec.date === b.date && rec.time === b.time && rec.type === b.type &&
+        rec.phone.replace(/[^0-9]/g, "") === b.phone.replace(/[^0-9]/g, "");
+      var okWithOld = checkRules(rec.date, rec.time, rec.type, null).ok;
+      var okWithoutOld = checkRules(rec.date, rec.time, rec.type, b.id).ok;
+      var cancelFirst = dedupSame || (!okWithOld && okWithoutOld);
+
+      var btn = $("#edSave");
+      btn.disabled = true;
+      btn.textContent = "저장 중…";
+
+      var canceled = false, created = null;
+      function keepStatus(nb) {
+        if (oldStatus !== "confirmed") return nb;
+        nb.status = "confirmed";
+        return apiStatus(nb.id, "confirmed").then(function () { return nb; });
+      }
+
+      var chain;
+      if (cancelFirst) {
+        chain = apiStatus(b.id, "canceled").then(function () {
+          canceled = true;
+          return apiCreate(rec);
+        }).then(function (nb) { created = nb; return keepStatus(nb); });
+      } else {
+        chain = apiCreate(rec).then(function (nb) { created = nb; return keepStatus(nb); })
+          .then(function (nb) { created = nb; return apiStatus(b.id, "canceled"); });
+      }
+
+      chain.then(function () {
+        closeEdit();
+        closeDrawer();
+        toast("예약을 변경했습니다. 새 접수번호 " + created.id);
+        fetchBookings(false);
+      }).catch(function (err) {
+        btn.disabled = false;
+        btn.textContent = "변경 저장";
+        if (created) {
+          closeEdit();
+          fetchBookings(false);
+          toast("새 예약은 접수됐지만 확정/취소 처리에 실패했습니다. 목록에서 확인해 주세요.", true);
+          return;
+        }
+        if (canceled) {
+          apiStatus(b.id, oldStatus).then(function () {
+            toast("변경 실패: " + (err.message || err), true);
+          }, function () {
+            toast("기존 예약 취소를 되돌리지 못했습니다. 시트를 직접 확인해 주세요.", true);
+          });
+          return;
+        }
+        toast("변경 실패: " + (err.message || err), true);
+      });
     }
 
     /* 필터링 */
@@ -1282,10 +1600,11 @@
           '</div>' +
         '</div>';
 
-      acts.innerHTML = '<div class="drawer-btn-row">' +
-        (b.status !== "confirmed" ? '<button class="btn btn-accent" style="flex:1;height:38px;justify-content:center" onclick="updateStatus(\'' + b.id + '\',\'confirmed\')">확정 승인</button>' : '') +
-        (b.status !== "pending" ? '<button class="btn" style="flex:1;height:38px;justify-content:center" onclick="updateStatus(\'' + b.id + '\',\'pending\')">대기 전환</button>' : '') +
-        (b.status !== "canceled" ? '<button class="btn" style="color:#dc2626;border-color:#fca5a5;background:#fef2f2;height:38px;justify-content:center" onclick="updateStatus(\'' + b.id + '\',\'canceled\')">삭제 (케어포 연동)</button>' : '') +
+      acts.innerHTML = '<div class="drawer-btn-row" style="flex-wrap:wrap">' +
+        (b.status !== "confirmed" ? '<button class="btn btn-accent" style="flex:1 1 calc(50% - 4px);height:38px;justify-content:center" onclick="updateStatus(\'' + b.id + '\',\'confirmed\')">확정 승인</button>' : '') +
+        (b.status !== "pending" ? '<button class="btn" style="flex:1 1 calc(50% - 4px);height:38px;justify-content:center" onclick="updateStatus(\'' + b.id + '\',\'pending\')">대기 전환</button>' : '') +
+        (b.status !== "canceled" ? '<button class="btn" style="flex:1 1 calc(50% - 4px);height:38px;justify-content:center" onclick="openEditDrawer()">예약 변경</button>' : '') +
+        (b.status !== "canceled" ? '<button class="btn" style="flex:1 1 calc(50% - 4px);color:#dc2626;border-color:#fca5a5;background:#fef2f2;height:38px;justify-content:center" onclick="updateStatus(\'' + b.id + '\',\'canceled\')">삭제 (케어포 연동)</button>' : '') +
         '</div>';
 
       drawer.classList.add("open");
