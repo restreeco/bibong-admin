@@ -1164,7 +1164,7 @@
       if (type === "hospital") return { ok: true };
       if (SLOTS.indexOf(time) === -1) return { ok: false, reason: "예약 가능 시간이 아닙니다." };
       var dow = new Date(dateStr + "T00:00:00").getDay();
-      if (RESTRICTED_WEEKDAYS.indexOf(dow) !== -1 && MORNING_SLOTS.indexOf(time) !== -1) return { ok: false, reason: "오전 불가" };
+      if (type === "visit" && RESTRICTED_WEEKDAYS.indexOf(dow) !== -1 && MORNING_SLOTS.indexOf(time) !== -1) return { ok: false, reason: "오전 불가" };
       if (type !== "visit") return { ok: true };
       if (RESTRICTED_WEEKDAYS.indexOf(dow) !== -1 && dayUsed(dateStr, exceptId) >= DAILY_CAP) return { ok: false, reason: "하루 " + DAILY_CAP + "건 마감" };
       if (slotUsed(dateStr, time, exceptId) >= SLOT_CAP) return { ok: false, reason: "정원 마감" };
