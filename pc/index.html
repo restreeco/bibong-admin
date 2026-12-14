@@ -1166,6 +1166,7 @@
       var dow = new Date(dateStr + "T00:00:00").getDay();
       if (type === "visit" && RESTRICTED_WEEKDAYS.indexOf(dow) !== -1 && MORNING_SLOTS.indexOf(time) !== -1) return { ok: false, reason: "오전 불가" };
       if (type !== "visit") return { ok: true };
+      if (dateStr === "2026-12-22") return { ok: false, reason: "12-22 면회 마감" };
       if (RESTRICTED_WEEKDAYS.indexOf(dow) !== -1 && dayUsed(dateStr, exceptId) >= DAILY_CAP) return { ok: false, reason: "하루 " + DAILY_CAP + "건 마감" };
       if (slotUsed(dateStr, time, exceptId) >= SLOT_CAP) return { ok: false, reason: "정원 마감" };
       return { ok: true };
@@ -1275,6 +1276,7 @@
           else if (chk.reason === "정원 마감") label = "마감";
           else if (chk.reason === "하루 " + DAILY_CAP + "건 마감") label = "하루 마감";
           else if (chk.reason.indexOf("내일") !== -1) label = "내일부터";
+          else if (chk.reason.indexOf("12-22") !== -1) label = "마감";
           else label = "불가";
         } else if (ed.type === "visit") {
           label = "잔여 " + left + "팀";
